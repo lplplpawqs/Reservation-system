@@ -1,66 +1,32 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-  <style>
-    :root { --bg: #9DA5A5; --title: #696E6F; --label: #988577; --hint: #98AF99; --card: rgba(255, 255, 255, 0.72); --input-bg: rgba(255, 255, 255, 0.88); --dark: #2c2c2c; --border: rgba(105, 110, 111, 0.28); }
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans TC", Arial, sans-serif; background-color: var(--bg); color: var(--title); line-height: 1.65; }
-    .container { max-width: 640px; margin: 0 auto; }
-    h1 { text-align: center; color: var(--title); font-size: 28px; letter-spacing: 1px; margin: 8px 0 22px; font-weight: 800; }
-    h3 { color: var(--label); margin: 28px 0 12px; font-size: 17px; letter-spacing: 0.5px; }
-    .notice-box, .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 18px; backdrop-filter: blur(4px); }
-    .notice-box p { margin: 0 0 10px; color: var(--hint); font-size: 14px; font-weight: 600; }
-    .section-line { text-align: center; color: var(--label); font-weight: 700; margin: 18px 0 14px; font-size: 14px; }
-    .form-group { margin-bottom: 18px; }
-    label { display: block; margin-bottom: 7px; color: var(--label); font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
-    input, select, textarea { width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; background-color: var(--input-bg); color: var(--title); outline: none; font-family: inherit; }
-    textarea { min-height: 130px; resize: vertical; }
-    input::placeholder, textarea::placeholder { color: var(--hint); opacity: 1; }
-    .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
-    .option-btn { border: 1px solid var(--border); background-color: var(--input-bg); color: var(--hint); padding: 12px 10px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; line-height: 1.45; min-height: 48px; }
-    .option-btn.active { background-color: var(--dark); color: #fff; border-color: var(--dark); }
-    .submit-btn { width: 100%; padding: 15px; border: none; border-radius: 12px; background-color: var(--dark); color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 14px; letter-spacing: 1px; }
-    #successScreen { display: none; text-align: center; padding-top: 45px; }
-    .success-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 30px 20px; }
-    .close-btn { background-color: #4CAF50; color: white; border: none; padding: 13px 28px; border-radius: 10px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 18px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div id="formScreen">
-      <h1>預約刺青諮詢</h1>
-      <div class="form-card">
-        <div class="form-group"><label>姓名</label><input type="text" id="name" placeholder="請輸入姓名"></div>
-        <div class="form-group"><label>電話</label><input type="tel" id="phone" inputmode="numeric" pattern="[0-9]*" placeholder="請輸入手機號碼" oninput="digitsOnly(this)"></div>
-        <div class="form-group"><label>預約駐點</label><select id="location" onchange="updateCalendarAndTimes();"><option value="台北">台北</option><option value="台中">台中</option></select></div>
-        <div class="form-group"><label>預約日期</label><input type="text" id="bookDate" placeholder="請點擊選擇日期"></div>
-        <div class="form-group"><label>預約時間</label><select id="bookTime"><option value="">—請選擇時間—</option></select></div>
-        <button type="button" class="option-btn" data-group="category" onclick="selectOption(this)" data-value="小圖">小圖</button>
-        <button type="button" class="option-btn" data-group="color" onclick="selectOption(this)" data-value="黑白">黑白</button>
-        <div class="form-group"><label>刺青主題</label><input type="text" id="tattooSubject"></div>
-        <div class="form-group"><label>刺青部位</label><input type="text" id="tattooBodyPart"></div>
-        <button id="submitBtn" class="submit-btn" onclick="submitForm()">確認送出</button>
-      </div>
-    </div>
-    <div id="successScreen"><h2>預約資料已送出！</h2><button class="close-btn" onclick="closeLiff()">關閉</button></div>
-  </div>
-
-  <script>
+<script>
     const LIFF_ID = "2010549945-AaTuGVbX";
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwM86Gejy8mWoEzfEhnbhsYHaFikUSBgJ0SUyvxkLS0MGCxbrzAaVq8UL9w_UPCYdNe/exec";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwM86Gejy8mWoEzfEhnbhsYHaFikUSBgJ0SUyvxkLS0MGCxbrzAaVq8UL9w_UPCYdNe/exec
+";
 
     let datePicker, selectedCategory, selectedColor, liffReady = false;
+    
+    // 初始化 LIFF
     liff.init({ liffId: LIFF_ID }).then(() => liffReady = true);
 
+    // 設定電話只能輸入數字
     function digitsOnly(input) { input.value = input.value.replace(/\D/g, ""); }
     
+    // 初始化日期選擇器
     function initDatePicker() {
-      datePicker = flatpickr("#bookDate", { dateFormat: "Y-m-d" });
+      datePicker = flatpickr("#bookDate", { dateFormat: "Y-m-d", minDate: "today" });
+    }
+
+    // 更新日期與時間邏輯
+    function updateCalendarAndTimes() {
+      const loc = document.getElementById("location").value;
+      const timeSelect = document.getElementById("bookTime");
+      timeSelect.innerHTML = '<option value="">—請選擇時間—</option>';
+      
+      if (loc === "台北") {
+        ["12:00", "20:00"].forEach(t => timeSelect.innerHTML += `<option value="${t}">${t}</option>`);
+      } else {
+        ["14:00", "21:30"].forEach(t => timeSelect.innerHTML += `<option value="${t}">${t}</option>`);
+      }
     }
 
     function selectOption(btn) {
@@ -70,8 +36,13 @@
       if(btn.dataset.group === "color") selectedColor = btn.dataset.value;
     }
 
+    // 完整的表單檢查
     function validateForm() {
-      if(!document.getElementById("name").value) return alert("請填姓名"), false;
+      if(!document.getElementById("name").value) return alert("請填寫姓名"), false;
+      if(!document.getElementById("phone").value) return alert("請填寫電話"), false;
+      if(!document.getElementById("bookDate").value) return alert("請選擇預約日期"), false;
+      if(!document.getElementById("bookTime").value) return alert("請選擇預約時間"), false;
+      if(!selectedCategory) return alert("請選擇刺青類型"), false;
       return true;
     }
 
@@ -79,6 +50,7 @@
       if (!validateForm()) return;
       const btn = document.getElementById("submitBtn");
       btn.textContent = "處理中...";
+      btn.disabled = true; // 防止重複點擊
       
       const formData = {
         formSubmit: true,
@@ -87,7 +59,7 @@
         location: document.getElementById("location").value,
         bookDate: document.getElementById("bookDate").value,
         bookTime: document.getElementById("bookTime").value,
-        service: selectedCategory + "｜" + selectedColor,
+        service: (selectedCategory || "未選擇") + "｜" + (selectedColor || "未選擇"),
         tattooSubject: document.getElementById("tattooSubject").value,
         tattooBodyPart: document.getElementById("tattooBodyPart").value,
         notes: ""
@@ -101,11 +73,14 @@
         document.getElementById("formScreen").style.display = "none";
         document.getElementById("successScreen").style.display = "block";
         if(liffReady) liff.sendMessages([{type: "text", text: "預約資料已送出！"}]);
-      }).catch(err => { alert("錯誤"); btn.textContent = "確認送出"; });
+      }).catch(err => { alert("傳送失敗，請確認網路連線"); btn.textContent = "確認送出"; btn.disabled = false; });
     }
 
     function closeLiff() { if(liffReady) liff.closeWindow(); }
-    window.onload = initDatePicker;
+
+    // 頁面載入時同時執行初始化與時間更新
+    window.onload = function() {
+      initDatePicker();
+      updateCalendarAndTimes();
+    };
   </script>
-</body>
-</html>
