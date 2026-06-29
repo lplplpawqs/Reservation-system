@@ -1,0 +1,58 @@
+<!-- ... (上方所有 CSS 與 HTML 表單內容完全不變) ... -->
+
+  <script>
+    const LIFF_ID = "2010549945-AaTuGVbX";
+    
+    // 👇👇👇 請將引號內替換成你 Google Apps Script 部署出來的 Webhook URL 網址 👇👇👇
+    const GAS_API_URL = "https://script.google.com/macros/s/你的網址/exec"; 
+
+    // ... (中間的 LIFF 初始化、日期選擇器、驗證等函式完全保留不變) ...
+
+    // 送出表單 (替換成全新 Fetch 版本)
+    function submitForm() {
+      if (!validateForm()) return;
+
+      const btn = document.getElementById("submitBtn");
+      btn.textContent = "處理中...";
+      btn.disabled = true;
+
+      const rawPhone = document.getElementById("phone").value.trim();
+
+      const formData = {
+        formSubmit: true, // 告訴 Google 後台這是一筆表單資料
+        name: document.getElementById("name").value.trim(),
+        phone: "'" + rawPhone, 
+        location: document.getElementById("location").value,
+        bookDate: document.getElementById("bookDate").value,
+        bookTime: document.getElementById("bookTime").value,
+        serviceCategory: selectedCategory,
+        serviceColor: selectedColor,
+        service: selectedCategory + "｜" + selectedColor,
+        tattooSubject: document.getElementById("tattooSubject").value.trim(),
+        tattooElements: document.getElementById("tattooElements").value.trim(),
+        tattooBodyPart: document.getElementById("tattooBodyPart").value.trim(),
+        notes: document.getElementById("notes").value.trim()
+      };
+
+      // 像寄快遞一樣，把資料打包發送給 Google 後台
+      fetch(GAS_API_URL, {
+        method: "POST",
+        mode: "no-cors", // 隱藏跨網域檢查，確保表單能順利送出
+        body: JSON.stringify(formData)
+      })
+      .then(() => {
+        showSuccessScreen();
+        sendLineMessage(formData);
+      })
+      .catch((error) => {
+        alert("送出失敗，請稍後再試或直接私訊官方帳號。");
+        console.log(error);
+        btn.textContent = "確認送出";
+        btn.disabled = false;
+      });
+    }
+
+    // ... (下方的 showSuccessScreen, sendLineMessage 完全保留不變) ...
+  </script>
+</body>
+</html>
